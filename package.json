@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "shelljs": "^0.10.0"
+  },
+  "name": "votos-valle",
+  "version": "1.0.0",
+  "description": "",
+  "main": "getActas.js",
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC"
+}
