@@ -2,11 +2,11 @@ var fs = require('fs');
 const { exec } = require('child_process');
 const shell = require('shelljs')
 
-
-
+var mcpio = "026";
+var depto = "08";
+var zona = "02";
 var mesas_inicio = 12473;
 var mesas_fin = 12526;
-
 var datos = [];
 
 async function getDatosActa(){
@@ -59,7 +59,6 @@ async function getDatosActa(){
 
 }
 
-// getDatosActa()
 var centrosJRV = {
   '006':['12501','12502','12503'],
   '015':['12525'],
@@ -92,17 +91,6 @@ function buildMesas(){
     })
   })
   return JRVS;
-}
-
-
-function buildStringPresidentes(){
-  var CENTROS_JRVS = buildMesas();
-  for(var index = mesas_inicio; index < mesas_fin; index++){
-    var mesa = index;
-    var centro = CENTROS_JRVS[mesa];
-    var str= `curl -o mesa-${mesa}.json 'https://resultadosgenerales2025-api.cne.hn/esc/v1/presentacion-resultados' -H 'authority: resultadosgenerales2025-api.cne.hn' -H 'accept: application/json, text/plain, */*' -H 'accept-language: es-US,es-HN;q=0.9,es;q=0.8,en-US;q=0.7,en;q=0.6,es-419;q=0.5,pt;q=0.4' -H 'authorization: Bearer null' -H 'cache-control: no-cache' -H 'content-type: application/json' -H 'origin: https://resultadosgenerales2025.cne.hn' -H 'pragma: no-cache' -H 'referer: https://resultadosgenerales2025.cne.hn/' -H 'sec-ch-ua: "Google Chrome";v="107", "Chromium";v="107", "Not=A?Brand";v="24"' -H 'sec-ch-ua-mobile: ?0' -H 'sec-ch-ua-platform: "Linux"' -H 'sec-fetch-dest: empty' -H 'sec-fetch-mode: cors' -H 'sec-fetch-site: same-site' -H 'user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36' --data-raw '{"codigos":[],"tipco":"01","depto":"08","comuna":"00","mcpio":"026","zona":"02","pesto":"${centro}","mesa":${mesa}}' --compressed`
-    console.log('PREPARANDO JRV : ',mesa);
-  }
 }
 
 function buildCSV(dataType){
@@ -144,7 +132,6 @@ function buildCSV(dataType){
   });
 }
 
-
 function buildScripts(dataType){
 
   var CENTROS_JRVS = buildMesas();
@@ -157,7 +144,7 @@ function buildScripts(dataType){
     for(var index = mesas_inicio; index < mesas_fin; index++){
       var mesa = index;
       var centro = CENTROS_JRVS[mesa];
-      var str = `curl -o ${dataType}/mesa-${mesa}.json 'https://resultadosgenerales2025-api.cne.hn/esc/v1/presentacion-resultados' -H 'authority: resultadosgenerales2025-api.cne.hn' -H 'accept: application/json, text/plain, */*' -H 'accept-language: es-US,es-HN;q=0.9,es;q=0.8,en-US;q=0.7,en;q=0.6,es-419;q=0.5,pt;q=0.4' -H 'authorization: Bearer null' -H 'cache-control: no-cache' -H 'content-type: application/json' -H 'origin: https://resultadosgenerales2025.cne.hn' -H 'pragma: no-cache' -H 'referer: https://resultadosgenerales2025.cne.hn/' -H 'sec-ch-ua: "Google Chrome";v="107", "Chromium";v="107", "Not=A?Brand";v="24"' -H 'sec-ch-ua-mobile: ?0' -H 'sec-ch-ua-platform: "Linux"' -H 'sec-fetch-dest: empty' -H 'sec-fetch-mode: cors' -H 'sec-fetch-site: same-site' -H 'user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36' --data-raw '{"codigos":[],"tipco":"${cneDataType}","depto":"08","comuna":"00","mcpio":"026","zona":"02","pesto":"${centro}","mesa":${mesa}}' --compressed`
+      var str = `curl -o ${dataType}/mesa-${mesa}.json 'https://resultadosgenerales2025-api.cne.hn/esc/v1/presentacion-resultados' -H 'authority: resultadosgenerales2025-api.cne.hn' -H 'accept: application/json, text/plain, */*' -H 'accept-language: es-US,es-HN;q=0.9,es;q=0.8,en-US;q=0.7,en;q=0.6,es-419;q=0.5,pt;q=0.4' -H 'authorization: Bearer null' -H 'cache-control: no-cache' -H 'content-type: application/json' -H 'origin: https://resultadosgenerales2025.cne.hn' -H 'pragma: no-cache' -H 'referer: https://resultadosgenerales2025.cne.hn/' -H 'sec-ch-ua: "Google Chrome";v="107", "Chromium";v="107", "Not=A?Brand";v="24"' -H 'sec-ch-ua-mobile: ?0' -H 'sec-ch-ua-platform: "Linux"' -H 'sec-fetch-dest: empty' -H 'sec-fetch-mode: cors' -H 'sec-fetch-site: same-site' -H 'user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36' --data-raw '{"codigos":[],"tipco":"${cneDataType}","depto":"${depto}","comuna":"00","mcpio":"${mcpio}","zona":"${zona}","pesto":"${centro}","mesa":${mesa}}' --compressed`
       dataToWrite+=str
       if(mesa<mesas_fin-1){
         dataToWrite+='\n';
@@ -195,13 +182,13 @@ function getData(dataType){
 }
 
 async function getReport(){
-  // var scriptsAlcalde =  await buildScripts('alcalde');
-  // var scriptsPresidente =  await buildScripts('presidente');
+  var scriptsAlcalde =  await buildScripts('alcalde');
+  var scriptsPresidente =  await buildScripts('presidente');
 
-  var dataAlcalde =  getData('alcalde');
-  var dataPresidente =  getData('presidente');
-  buildCSV('alcalde');
-  buildCSV('presidente');
+  // var dataAlcalde =  getData('alcalde');
+  // var dataPresidente =  getData('presidente');
+  // buildCSV('alcalde');
+  // buildCSV('presidente');
 }
 
 getReport()
