@@ -9,56 +9,6 @@ var mesas_inicio = 12473;
 var mesas_fin = 12526;
 var datos = [];
 
-async function getDatosActa(){
-
-  for(var index = mesas_inicio; index < mesas_fin; index++){
-    console.log(index);
-    try{
-      var response = await fetch("https://resultadosgenerales2025-api.cne.hn/esc/v1/presentacion-resultados", {
-        "headers": {
-          "accept": "application/json, text/plain, */*",
-          "accept-language": "es-US,es-HN;q=0.9,es;q=0.8,en-US;q=0.7,en;q=0.6,es-419;q=0.5,pt;q=0.4",
-          "authorization": "Bearer null",
-          "cache-control": "no-cache",
-          "content-type": "application/json",
-          "pragma": "no-cache",
-          "sec-ch-ua": "\"Google Chrome\";v=\"107\", \"Chromium\";v=\"107\", \"Not=A?Brand\";v=\"24\"",
-          "sec-ch-ua-mobile": "?0",
-          "sec-ch-ua-platform": "\"Linux\"",
-          "sec-fetch-dest": "empty",
-          "sec-fetch-mode": "cors",
-          "sec-fetch-site": "same-site",
-          "Referer": "https://resultadosgenerales2025.cne.hn/",
-          "Referrer-Policy": "strict-origin-when-cross-origin"
-        },
-        "body": {
-          "codigos":"[]",
-          "tipco":"03",
-          "depto":"08",
-          "comuna":"00",
-          "mcpio":"026",
-          "zona":"02",
-          "pesto":"006",
-          "mesa":index
-        },
-        "method": "POST"
-      });
-
-      if(response.ok){
-        throw new Error('Fallo la carga');
-      }
-
-      var data = response.json();
-      console.log(data);
-
-    }
-    catch(err){
-      console.log(err)
-    }
-  }
-
-}
-
 var centrosJRV = {
   '006':['12501','12502','12503'],
   '015':['12525'],
@@ -182,13 +132,17 @@ function getData(dataType){
 }
 
 async function getReport(){
+  // Generate bash file with all curl commands to get json and save on file
   var scriptsAlcalde =  await buildScripts('alcalde');
   var scriptsPresidente =  await buildScripts('presidente');
 
-  // var dataAlcalde =  getData('alcalde');
-  // var dataPresidente =  getData('presidente');
-  // buildCSV('alcalde');
-  // buildCSV('presidente');
+  // Run bash script to get all jsons and save on seperate file each response
+  var dataAlcalde =  getData('alcalde');
+  var dataPresidente =  getData('presidente');
+
+  // Build CSV with json
+  buildCSV('alcalde');
+  buildCSV('presidente');
 }
 
 getReport()
